@@ -1,0 +1,2 @@
+# Working on ADVERSAX
+Use Java 17 under com.adversax. Run the Maven wrapper verify goal before committing. Check domain units and causality against docs/CONTRACTS.md. Keep the recipe deterministic and report measured outcomes, including losses. Log material AI assistance and actual corrections in docs/AI_AUDIT.md. Keep commits local until explicitly authorized. The candidate must verify the competition cutoff and freeze the submitted revision.
