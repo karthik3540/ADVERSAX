@@ -1,0 +1,2 @@
+seed,steps,scenario,strategy,pnl,liquidationPnl,drawdown,peakInventory,filledLots,submittedLots,quotedSteps,signedMarkout,markoutLots,fees,spreadCapture,cash,inventory,mark,rejects,halted
+42,2000,normal,fixed,3283,3235,3021,30,5718,14844,2000,10748,5718,0,12697,883919,12,9947,289,false
