@@ -1,0 +1,2 @@
+developmentFinalists=v2-no-spread,adaptive,v2-no-size,v2
+validationWinner=v2-no-spread
