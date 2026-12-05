@@ -12,4 +12,4 @@ COPY --from=build /app/target/adversax-1.0.0.jar app.jar
 COPY config config
 USER 65532:65532
 ENTRYPOINT ["java", "-jar", "app.jar"]
-CMD ["config/sample.properties"]
+CMD ["tournament","config/tournament.properties"]

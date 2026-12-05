@@ -117,6 +117,20 @@ public final class Book {
         return resting == null ? 0 : resting.remaining;
     }
 
+    /** Visible lots with superior price-time priority to an acknowledged resting order. */
+    public long ahead(long id) {
+        Resting resting = live.get(id);
+        if (resting == null) return 0;
+        long lots = 0;
+        for (Level better : levelsFor(resting.order.side()).headMap(resting.order.price(), false).values())
+            lots = Math.addExact(lots, better.depth);
+        for (Resting peer : resting.level.queue.values()) {
+            if (peer == resting) return lots;
+            lots = Math.addExact(lots, peer.remaining);
+        }
+        throw new IllegalStateException("live order missing from level");
+    }
+
     public long bestBid() { return bids.isEmpty() ? 0 : bids.firstKey(); }
     public long bestAsk() { return asks.isEmpty() ? 0 : asks.firstKey(); }
     public long bidDepth() { return depthAtBest(bids); }
