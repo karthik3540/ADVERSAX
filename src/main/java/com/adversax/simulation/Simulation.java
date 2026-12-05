@@ -28,14 +28,16 @@ public final class Simulation {
     private final Rival rival;
     private final List<Long> ours = new ArrayList<>();
     private final LongConsumer timer;
+    private final LegacyAttribution attribution;
     private int cancelDue;
-    private long sequence, mark = 10000, previousVolume, filledLots, submitted, quoted, rejected;
+    private long sequence, mark = 10000, previousVolume, intervalVolume, filledLots, submitted, quoted, rejected;
     private long peak, drawdown, peakInventory, capture, markout, stepSignedLots, stepCapture;
     private boolean halted;
 
-    private Simulation(Config cfg, LongConsumer timer, IntFunction<Tape.Interval> intervals) {
+    private Simulation(Config cfg, LongConsumer timer, IntFunction<Tape.Interval> intervals, LegacyAttribution attribution) {
         this.cfg = cfg;
         this.timer = timer;
+        this.attribution = attribution;
         account = new Account(MAKER, cfg.cash(), cfg.fee());
         tracker = new OrderTracker(account);
         risk = new Risk(cfg.limit(), cfg.size(), 100_000_000L, 0);
@@ -47,11 +49,15 @@ public final class Simulation {
     public static Result run(Config config) { return run(config, null); }
 
     public static Result run(Config config, LongConsumer decisionNanos) {
-        return new Simulation(config, decisionNanos, new Tape(config)::next).run();
+        return new Simulation(config, decisionNanos, new Tape(config)::next, null).run();
     }
 
     static Result replay(Config config, IntFunction<Tape.Interval> intervals) {
-        return new Simulation(config, null, intervals).run();
+        return new Simulation(config, null, intervals, null).run();
+    }
+
+    static Result audit(Config config, IntFunction<Tape.Interval> intervals, LegacyAttribution attribution) {
+        return new Simulation(config, null, intervals, attribution).run();
     }
     private Result run() {
         int closingBidWidth = 1, closingAskWidth = 1;
@@ -61,6 +67,7 @@ public final class Simulation {
             closingAskWidth = interval.askWidth();
             stepSignedLots = 0;
             stepCapture = 0;
+            intervalVolume = 0;
             if (step >= cancelDue) withdraw();
             for (long id : rivalOrders) if (book.cancel(id)) rival.cancel(id);
             rivalOrders.clear();
@@ -72,6 +79,7 @@ public final class Simulation {
             }
             Market opening = new Market(step, book.bestBid(), book.bestAsk(), book.bidDepth(), book.askDepth(), previousVolume);
             var observation = interval.connected() ? feed.snapshot(step, opening, step) : feed.disconnect();
+            if (attribution != null) observation.ifPresent(attribution::observe);
             Quotes rivalQuotes = rival == null ? null : observation.map(rival::quote).orElse(null);
             boolean rivalFirst = ((step + interval.priorityOffset()) & 1) == 0;
             if (rivalFirst && rivalQuotes != null) postRival(rivalQuotes, step);
@@ -79,6 +87,7 @@ public final class Simulation {
                 var market = observation.orElseThrow();
                 long start = timer == null ? 0 : System.nanoTime();
                 Quotes quotes = strategy.quote(market, account.inventory());
+                if (attribution != null) attribution.decision(quotes);
                 if (timer != null) timer.accept(System.nanoTime() - start);
                 quote(Side.BUY, quotes.bid(), quotes.bidSize(), step);
                 quote(Side.SELL, quotes.ask(), quotes.askSize(), step);
@@ -93,14 +102,13 @@ public final class Simulation {
             Side direction = size > 0 ? Side.BUY : Side.SELL;
             long sweepLimit = size > 0 ? mark + cfg.sweepTicks() : mark - cfg.sweepTicks();
             Order flow = new Order(++sequence,"flow",direction, sweepLimit, Math.abs(size));
-            long traded = 0;
             for (Fill fill : book.submit(flow)) {
                 settle(fill);
-                traded += fill.quantity();
             }
             book.cancel(flow.id()); // IOC residual
-            previousVolume = direction == Side.BUY ? traded : -traded;
+            previousVolume = intervalVolume;
             long nextMark = Math.max(1000, Math.min(1_000_000, mark + interval.move()));
+            if (attribution != null) attribution.closeStep(nextMark - mark);
             markout += stepCapture + stepSignedLots * (nextMark - mark);
             mark = nextMark;
             long equity = account.equity(mark);
@@ -112,8 +120,10 @@ public final class Simulation {
         long position = account.inventory();
         long exitCost = Math.abs(position) * ((position > 0 ? closingBidWidth : closingAskWidth) + cfg.fee());
         long pnl = account.pnl(mark);
-        return new Result(pnl,pnl-exitCost,drawdown,peakInventory,filledLots,submitted,quoted,
+        Result result = new Result(pnl,pnl-exitCost,drawdown,peakInventory,filledLots,submitted,quoted,
                 markout,filledLots,account.fees(),capture,account.cash(),position,mark,rejected,halted);
+        if (attribution != null) attribution.closeRun(result, closingBidWidth, closingAskWidth);
+        return result;
     }
     private void externalQuote(String owner, Side side, long price, long size) {
         Order order = new Order(++sequence,owner,side,price,size);
@@ -135,8 +145,10 @@ public final class Simulation {
         submitted += quantity;
     }
     private void settle(Fill fill) {
+        intervalVolume += fill.taker().side() == Side.BUY ? fill.quantity() : -fill.quantity();
         if (rival != null) rival.settle(fill);
         if (!tracker.apply(fill)) return;
+        if (attribution != null) attribution.fill(fill, mark);
         Side side = fill.maker().owner().equals(MAKER) ? fill.maker().side() : fill.taker().side();
         long signed = side == Side.BUY ? fill.quantity() : -fill.quantity();
         long edge = signed * (mark - fill.price());
