@@ -36,7 +36,7 @@ public final class Main {
         var rules = new Rules(number(p,"seed",72),integer(p,"steps",800),integer(p,"fee",1),
                 integer(p,"submitDelay",1),integer(p,"cancelDelay",2),integer(p,"depth",5),
                 integer(p,"sweep",5),integer(p,"volatility",2),integer(p,"informedPct",35));
-        var makers = Arrays.stream(p.getProperty("makers","v2,fixed,inventory,as,adaptive").split(",",-1))
+        var makers = Arrays.stream(p.getProperty("makers","v2-no-spread,v2,fixed,as,adaptive").split(",",-1))
                 .map(String::trim).toList();
         var results = Tournament.run(rules,makers);
         System.out.println("seat,model,rank,netLiquidationPnl,drawdown,peakInventory,filledLots,adverseCost,fees,retainedSides,liquidationCost,violations");
