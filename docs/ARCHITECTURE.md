@@ -1,4 +1,5 @@
 # Architecture and technical defense
+The default sample runs the multi-maker venue specified in [TOURNAMENT.md](TOURNAMENT.md). It applies the same gateway, delays, public information and closing convention to all seats. The sequence below describes the retained legacy simulator used for historical attribution and hand replay.
 A single writer owns each simulated instrument. One call to Simulation.run creates a fresh book, account, tracker, risk gate, tape and strategy. Independent seeds can run on separate workers. Within an instrument, sequencing determines queue priority and callback order, so parallel writes would change the result.
 
 1. Advance the deterministic tape, acknowledge due cancels and replenish background depth.

@@ -1,29 +1,31 @@
 # ADVERSAX
-A deterministic Java 17 market-making simulator for Yubi Problem 3. It matches actual limit orders, settles fills in integer tick-lots and compares quoting policies on shared seeded market paths.
 
-## Build, test and run the sample
-From the repository root with a Java 17 JDK installed, run **`.\run.cmd`** on Windows or **`./run.sh`** on macOS/Linux. The command uses the pinned Maven wrapper, runs the tests, builds the executable JAR and processes config/sample.properties. First use requires network access for Maven and JUnit. The simulator takes no API keys.
+Java 17 implementation of Yubi Problem 3, adversarial market making. The sample runs five makers in one price-time book with fees, partial fills, delayed submissions and cancellations. The selected maker, **v2-no-spread**, quotes at a two-tick half-spread and uses expected edge to choose size or withdraw each side. The full V2 policy also searches quote prices.
 
-| Task | Command from repository root |
+## Build, test and run
+
+From the project root with JDK 17, run **`.\run.cmd`** on Windows or **`./run.sh`** on Linux/macOS. The Maven wrapper verifies dependencies, runs 66 tests, builds the JAR and executes [the sample](config/tournament.properties). First use requires internet access for pinned dependencies. On the measured Windows host with cached dependencies this took 7.60 seconds. GitHub Actions also builds and runs the digest-pinned non-root Docker image.
+
+| Task | Command |
 |---|---|
-| All tests and executable JAR | `./mvnw clean verify` (Windows: `.\mvnw.cmd clean verify`) |
-| Replay the default sample | `java -jar target/adversax-1.0.0.jar config/sample.properties` |
-| Exercise adverse selection, fees and cancellation latency | `java -jar target/adversax-1.0.0.jar config/sample.properties scenario=toxic strategy=adaptive fee=1 latency=2 seed=73` |
-| Run the experiment suite | `java -cp target/adversax-1.0.0.jar com.adversax.benchmark.Evaluation` |
-| Build container / run sample | `docker build -t adversax .` then `docker run --rm adversax` |
+| Build the image and run the sample | `docker build -t adversax . && docker run --rm adversax` |
+| Change market conditions or makers | `java -jar target/adversax-1.0.0.jar tournament config/tournament.properties fee=2 sweep=3 submitDelay=3 cancelDelay=4 makers=v2-no-spread,v2,fixed,as` |
+| Reproduce development, validation, final trials and ten ablations | `java -Xms256m -Xmx768m -cp target/adversax-1.0.0.jar com.adversax.benchmark.LeagueEvaluation target/league` |
+| Reproduce 576 historical AS attribution runs | `java -cp target/adversax-1.0.0.jar com.adversax.simulation.LegacyAudit target/legacy-attribution.csv` |
+| Measure tournament throughput | `java -Xms256m -Xmx768m -cp target/adversax-1.0.0.jar com.adversax.benchmark.LeagueProfile` |
+| Replay the original sample | `java -jar target/adversax-1.0.0.jar config/sample.properties` |
+| Check hand-worked settlement | `java -cp target/adversax-1.0.0.jar com.adversax.simulation.Replay config/hand-settlement.csv` |
 
-The CLI reads properties files and key=value overrides from left to right. The sample file lists every supported key. Strategies are fixed, inventory, volatility, as, flow, adaptive and three ablation variants. Scenarios are normal, toxic, shock, thin, latency and competitive. The sample uses two-sided fixed quotes, 2,000 steps, seed 42, a 30-lot position cap and zero fees. A negative P&L is a valid outcome.
+Full snapshots and previous signed flow feed the policy. The execution manager reserves worst-case exposure, the exchange orders messages by due time and sequence, and the ledger settles fills in integer tick-lots. The sample emits one row per maker with net liquidation P&L, rank, drawdown, fills, fees and risk checks. Larger losses print as negative values.
 
-## Execution flow
-Seeded background depth and marketable orders → price-time book → public observations → strategy → independent risk and order tracker → matching and settlement → equity, drawdown and terminal liquidation. A strategy can affect fill and queue outcomes on its own path. It cannot read the next trade.
+## What the experiments found
 
-## Reading the CSV
-Prices are ticks, quantities are lots and amounts are tick-lots. `pnl` marks the final position at the reference. `liquidationPnl` also charges the terminal spread and exit fee. `drawdown` is the worst peak-to-trough marked-equity loss. `spreadCapture` sums signed execution edge versus the contemporaneous reference, and `signedMarkout` sums signed execution edge versus the next reference. Divide either by filled lots for a per-lot figure. Divide filled lots by submitted lots for lot fill rate. Quoted steps count intervals with at least one resting side before incoming aggressive flow.
+Across 40 untouched worlds and 206 rotated seat-runs per candidate, the validation selection averaged **+9.02 tick-lots**, with a median of **−37**. It ranked first in **68/206** seat-runs and traded in all 206. Full V2 averaged **−207.80** and fixed-spread averaged **−442.22**. Thin, highly informed markets cost the selected policy **388.84 tick-lots** per seat-run on average. Both the downside and the individual ablations are part of the model decision. [Results and defense notes](docs/RESULTS-V2.md) · [All seat-level trials](reports/v2/league/seat-trials.csv)
 
-## Measured result
-On 72 held-out runs per model, the validation-selected Avellaneda–Stoikov policy averaged 6,876 tick-lots after liquidation. Execution assumptions dominate this result. On the same fresh stress paths, reducing the taker sweep from 100 to 3 ticks cut its mean from 7,006 to 0.51. Adding a fee of one tick-lot per executed lot brought that mean to −345. With the 3-tick sweep and zero fees, adaptive averaged +155. The venue's depth, fees and fill behavior are needed to select a tournament policy.
+The original Avellaneda–Stoikov result depended on distant fills after nearby depth ran out. On matched paths, moving the IOC limit from 3 to 100 ticks added 9,181.78 tick-lots of execution edge per run before inventory movement and closing costs. The original reports remain under reports/ and at revision bfed16d. [Forensic audit](docs/AUDIT-V2.md)
 
-Inspect the [held-out results](reports/heldout.csv), [execution sensitivity](reports/execution-sensitivity.csv) and [hand-worked replay](docs/REPLAY.md). Run `./scripts/evaluate.ps1` in PowerShell to reproduce the full suite into target/evaluation. The [submission checklist](docs/CHECKLIST.md) lists the candidate fields and freeze steps.
+## Engineering and submission
 
-## Design, evidence and submission
-Start with [architecture](docs/ARCHITECTURE.md), [contracts](docs/CONTRACTS.md), [accounting](docs/ACCOUNTING.md) and [matching](docs/MATCHING.md). [Research notes](docs/RESEARCH.md) cover equations and model limits. [Evaluation](docs/EVALUATION.md) describes model selection. [Venue assumptions](docs/ASSUMPTIONS.md) and the [roadmap](docs/ROADMAP.md) identify what is needed before connecting to the tournament. [SUBMISSION.md](SUBMISSION.md) is a draft for the candidate to finalize. The [AI audit](docs/AI_AUDIT.md) records observed defects and fixes.
+[Exchange rules and adapter contract](docs/TOURNAMENT.md) · [Expected-edge model](docs/V2.md) · [Selection protocol](docs/SELECTION.md) · [Accounting and risk](docs/ACCOUNTING.md) · [FIFO matching](docs/MATCHING.md) · [AI audit](docs/AI_AUDIT.md) · [Submission report](SUBMISSION.md) · [Handoff checklist](docs/CHECKLIST.md)
+
+All exchange and closing rules are local assumptions. The project runs independently of unpublished venue specifications.

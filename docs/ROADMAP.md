@@ -1,11 +1,11 @@
 # Milestones and acceptance
-| Milestone | Acceptance evidence |
+| Milestone | Status and evidence |
 |---|---|
-| Runnable baseline | Java 17 compilation, fixed-spread run, finance identities, deterministic replay and measured one-command execution. |
-| Quantitative engine | Inventory, volatility, Avellaneda–Stoikov and flow policies use the same observed state. Tests check sign, monotonicity and numerical boundaries. |
-| Adversarial resilience | Exercise delayed cancellation, duplicate fills, stale data, gaps, persistent buying/selling, jumps, thin depth and tight competition. |
-| Local competition | Tune on development seeds, select on validation, keep held-out results separate, publish ablations and runtime measurements. |
-| Venue and submission | Obtain actual event schema and scoring; replay venue fixtures; calibrate latency, impact, fees and closing depth; fill candidate details; freeze by confirmed cutoff. |
+| Baseline | Complete. Integer finance contracts, FIFO matching, deterministic replay and independent tests. |
+| Quantitative strategies | Complete. Fixed, inventory, volatility, AS, flow, adaptive, expected-edge and ten single-component removals. |
+| Independent audit | Complete. 576 AS replays reconcile P&L and expose distant fills; signed-flow telemetry corrected. |
+| Local competition | Complete. Symmetric order and cancel delays, multiple makers, finite depth, informed flow, protected IOC and a reserved-exposure gateway. |
+| Robust selection | Complete. Development and validation selected fixed-width V2; final evidence and negative results are in RESULTS-V2.md. |
+| Submission | Engine published. Candidate identity, final freeze and coordinator handoff remain administrative steps. |
 
-### Remaining external acceptance criteria
-Replay the venue's example session against the adapter, including disconnect and reconciliation. Validate cash and position against the venue statement. Confirm quote obligations and scoring with the organizer before selecting a tournament policy. The single simulator can share misspecification across all seeds; a fresh generator, real tapes and live opposing agents are stronger tests.
+The venue-independent QuotePolicy interface supports a future adapter. The simulator and submitted research run without additional organizer information. Future studies can test new independent opponent families and external order tapes with explicit fee, latency and queue observability models.

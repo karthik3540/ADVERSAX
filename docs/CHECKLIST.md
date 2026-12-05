@@ -1,8 +1,9 @@
 # Submission readiness
-- [x] Problem 3 identifier, repository structure, architecture, executable sample and eight-section report draft.
-- [x] Java 17 and pinned Maven/JUnit/build plugins, wrapper distribution checksum, digest-pinned Docker stages, non-root runtime.
-- [x] Local wrapper tests, sample replay, Linux container build/run, matched-seed results, execution sensitivity and AI audit.
-- [ ] Candidate fills their full name, institution and roll number in SUBMISSION.md and reviews the figures and technical defense.
-- [ ] Confirm the applicable Sunday at 5:00 PM IST, reviewer access and venue specifications with the coordinator.
-- [ ] Confirm the organizer's method for the in-report target hash. A commit cannot ordinarily contain its own hash in its tracked contents. Supply the full frozen SHA in the external handoff and use the organizer's accepted convention for the repository header.
-- [ ] With owner approval publish the reviewed branch before the cutoff, verify reviewer checkout and one-command execution, and submit the repository URL and exact SHA. No publication has been performed.
+- [x] Problem 3, eight-section technical report under 800 words, reproducible CLI sample and complete source/test layout.
+- [x] Pinned Java 17 container, Maven wrapper distributions, dependencies and lifecycle plugins.
+- [x] Unit, integration, invariant and seeded replay tests plus an independent attribution audit and published experiment results.
+- [x] Reviewer-accessible GitHub repository with meaningful commits and Linux verification and Docker workflows.
+- [ ] Candidate supplies full name, college and roll number, reviews the technical defense and freezes the intended submission revision.
+- [ ] Submit repository URL, Problem 3 title, candidate identity and exact frozen SHA to the assigned coordinator before the applicable Sunday 5:00 PM IST cutoff. SUBMISSION.md identifies the tested engine revision. Use the final checkout SHA in the external handoff once the candidate metadata is complete. Further commits to the submitted branch after the cutoff risk disqualification.
+
+All tournament development proceeds against declared local rules. External message integration would require actual venue data if it becomes available.
