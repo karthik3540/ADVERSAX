@@ -15,7 +15,7 @@ public final class Main {
                 p.setProperty(pair[0],pair[1]);
             } else try (Reader in = Files.newBufferedReader(Path.of(arg))) { p.load(in); }
         }
-        var keys = Set.of("seed","steps","scenario","strategy","halfSpread","size","limit","cash","fee","latency","stopLoss");
+        var keys = Set.of("seed","steps","scenario","strategy","halfSpread","size","limit","cash","fee","latency","stopLoss","sweepTicks");
         for (String key : p.stringPropertyNames())
             if (!keys.contains(key)) throw new IllegalArgumentException("unknown option " + key);
         Config d = Config.sample();
@@ -23,7 +23,7 @@ public final class Main {
                 p.getProperty("scenario",d.scenario()), p.getProperty("strategy",d.strategy()),
                 integer(p,"halfSpread",d.halfSpread()), integer(p,"size",d.size()),integer(p,"limit",d.limit()),
                 number(p,"cash",d.cash()),integer(p,"fee",d.fee()),integer(p,"latency",d.latency()),
-                number(p,"stopLoss",d.stopLoss()));
+                number(p,"stopLoss",d.stopLoss()),integer(p,"sweepTicks",d.sweepTicks()));
         Result result = Simulation.run(c);
         System.out.println("seed,steps,scenario,strategy," + Result.header());
         System.out.println(c.seed()+","+c.steps()+","+c.scenario()+","+c.strategy()+","+result.csv());

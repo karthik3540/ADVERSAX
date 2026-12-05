@@ -3,6 +3,7 @@ WORKDIR /app
 COPY pom.xml .
 COPY src src
 COPY tests tests
+COPY config config
 RUN mvn -B -ntp verify
 
 FROM eclipse-temurin:17-jre@sha256:d5ba8a33c5ed157816c148ec3010926438430d197cd435324c9ef17fd86df75f

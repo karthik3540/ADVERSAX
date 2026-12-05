@@ -5,16 +5,16 @@ import java.util.SplittableRandom;
 /** Exogenous path uses a private RNG. Strategy choices never change the sequence. */
 final class Tape {
     record Interval(int bidWidth, int askWidth, int bidDepth, int askDepth, int signedSize,
-                    int move, boolean connected, int competitorWidth) {}
+                    int move, boolean connected, int priorityOffset) {}
     private final SplittableRandom rng;
     private final String scenario;
-    private final int rivalWidth;
+    private final int priorityOffset;
     private int direction = 1;
 
     Tape(Config config) {
         rng = new SplittableRandom(config.seed());
         scenario = config.scenario();
-        rivalWidth = rng.nextInt(1, 5);
+        priorityOffset = rng.nextInt(1, 5);
     }
 
     Interval next(int step) {
@@ -29,6 +29,6 @@ final class Tape {
         int askWidth = rng.nextInt(2, 6);
         return new Interval(bidWidth, askWidth, rng.nextInt(1, depth+1), rng.nextInt(1, depth+1),
                 direction * rng.nextInt(1, 12), move, !scenario.equals("thin") || step % 53 > 2,
-                scenario.equals("competitive") ? rivalWidth : 0);
+                priorityOffset);
     }
 }

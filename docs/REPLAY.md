@@ -1,0 +1,4 @@
+# Replay an independent path
+After building, run `java -cp target/adversax-1.0.0.jar com.adversax.simulation.Replay config/hand-settlement.csv`. Optional positional arguments are strategy, half-spread, scenario and seed. The CSV header defines nine columns. Steps are consecutive from zero, widths 2–5 ticks, depths 1–8 lots, nonzero signed aggressive size from −11 to +11, reference move from −59 to +59, connection true/false and priority offset 1–4. These bounds define the synthetic interval format. A replay bypasses the tape RNG and still uses normal strategy, risk, matching and accounting.
+
+The sample starts flat at reference 10,000. The agent sells three at 10,002, then buys two at 9,999. Cash ends at 1,010,008 with one lot short. Marking at 10,001 gives 7 tick-lots of profit; covering at 10,005 gives 3. The third interval disconnects and admits no fresh quote. CsvTapeTest checks both valuations, signed markout and repeated execution.

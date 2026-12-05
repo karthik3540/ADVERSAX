@@ -1,0 +1,9 @@
+name: Verify ADVERSAX
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    container: maven:3.9.9-eclipse-temurin-17@sha256:f58d59b6273e785ac0a4477f6e9b5ba1d7731c75b906c0f7b34076f1851318cc
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: ./run.sh
