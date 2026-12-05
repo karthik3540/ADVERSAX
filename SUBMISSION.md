@@ -1,8 +1,8 @@
 # Problem 3 — Adversarial Market-Making Agent
 
-Candidate Name: [candidate to supply]
+Candidate Name: Ratnala Karthik
 
-Institution & Roll Identifier: [college | roll number]
+Institution & Roll Identifier: [institution pending] | 23BCE0642
 
 GitHub Repository Link: https://github.com/karthik3540/ADVERSAX
 
