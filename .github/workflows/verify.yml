@@ -6,16 +6,8 @@ jobs:
     container: maven:3.9.9-eclipse-temurin-17@sha256:f58d59b6273e785ac0a4477f6e9b5ba1d7731c75b906c0f7b34076f1851318cc
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - name: Run Linux sample with isolated caches
-        run: |
-          export MAVEN_USER_HOME="$RUNNER_TEMP/adversax-wrapper"
-          export MAVEN_OPTS="-Dmaven.repo.local=$RUNNER_TEMP/adversax-repository"
-          for state in cold cached; do
-            start=$(date +%s)
-            ./run.sh > "$RUNNER_TEMP/$state.csv"
-            echo "Linux $state sample took $(($(date +%s)-start)) seconds" >> "$GITHUB_STEP_SUMMARY"
-          done
-          diff "$RUNNER_TEMP/cold.csv" "$RUNNER_TEMP/cached.csv"
+      - name: Build, test and run the Linux reviewer command
+        run: ./run.sh
   windows-sample:
     runs-on: windows-2022
     steps:

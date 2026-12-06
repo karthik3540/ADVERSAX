@@ -3,8 +3,7 @@
 - [x] Pinned Java 17 container, Maven wrapper distributions, dependencies and lifecycle plugins.
 - [x] Unit, integration, invariant and seeded replay tests plus an independent attribution audit and published experiment results.
 - [x] Reviewer-accessible GitHub repository with meaningful commits and Linux verification and Docker workflows.
-- [x] Candidate name and registration number recorded in SUBMISSION.md.
-- [ ] Candidate supplies the institution name, reviews the technical defense and freezes the intended submission revision.
-- [ ] Submit repository URL, Problem 3 title, candidate identity and exact frozen SHA to the assigned coordinator before the applicable Sunday 5:00 PM IST cutoff. SUBMISSION.md identifies the tested engine revision. Use the final checkout SHA in the external handoff once the candidate metadata is complete. Further commits to the submitted branch after the cutoff risk disqualification.
+- [ ] Candidate fills the identity placeholders, reviews the technical defense and approves the final revision.
+- [ ] After the last approved commit, run `git rev-parse HEAD`. Copy its full 40-character output to the external submission alongside the candidate identity, Problem 3 title and reviewer-accessible repository URL. Verify the published branch points to that SHA with `git ls-remote origin refs/heads/main`. Complete the handoff by Sunday 5:00 PM IST and preserve the submitted branch.
 
 All tournament development proceeds against declared local rules. External message integration would require actual venue data if it becomes available.
