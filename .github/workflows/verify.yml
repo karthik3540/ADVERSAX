@@ -6,9 +6,36 @@ jobs:
     container: maven:3.9.9-eclipse-temurin-17@sha256:f58d59b6273e785ac0a4477f6e9b5ba1d7731c75b906c0f7b34076f1851318cc
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - run: ./run.sh
+      - name: Run Linux sample with isolated caches
+        run: |
+          export MAVEN_USER_HOME="$RUNNER_TEMP/adversax-wrapper"
+          export MAVEN_OPTS="-Dmaven.repo.local=$RUNNER_TEMP/adversax-repository"
+          for state in cold cached; do
+            start=$(date +%s)
+            ./run.sh > "$RUNNER_TEMP/$state.csv"
+            echo "Linux $state sample took $(($(date +%s)-start)) seconds" >> "$GITHUB_STEP_SUMMARY"
+          done
+          diff "$RUNNER_TEMP/cold.csv" "$RUNNER_TEMP/cached.csv"
+  windows-sample:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - shell: pwsh
+        run: |
+          $env:JAVA_HOME = $env:JAVA_HOME_17_X64
+          $env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
+          .\run.cmd
   docker-sample:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - run: docker build -t adversax . && docker run --rm adversax
+      - name: Rebuild and compare JAR and standings
+        run: |
+          docker build --no-cache -t adversax-repeat .
+          for tag in adversax adversax-repeat; do
+            docker run --rm --entrypoint sha256sum "$tag" /app/app.jar > "$tag.sha"
+            docker run --rm "$tag" > "$tag.csv"
+          done
+          diff adversax.sha adversax-repeat.sha
+          diff adversax.csv adversax-repeat.csv

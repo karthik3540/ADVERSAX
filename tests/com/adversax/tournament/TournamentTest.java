@@ -128,6 +128,26 @@ class TournamentTest {
         fail("no partial fill in bounded seed range");
     }
 
+    @Test void zeroDelayCancelAndPostOnlySubmissionFollowTheSameArrivalLottery() {
+        // A 10,000 offer is visible before both step-1 decisions. The bidder can join at
+        // 10,000 only if the ask withdrawal wins the ingress lottery and background permits it.
+        var withdraw = new Tournament.Entrant("withdraw",(m,i,b,bl,a,al,bq,aq) ->
+                m.step() == 0 ? new Quotes(0,10_000,0,1) : EMPTY, false);
+        var bidder = new Tournament.Entrant("bidder",(m,i,b,bl,a,al,bq,aq) ->
+                m.step() == 1 && m.ask() == 10_000 ? new Quotes(10_000,0,1,0) : EMPTY, false);
+        for (int seed = 0; seed < 100; seed++) {
+            var rules = new Rules(seed,2,0,0,0,3,1,0,0);
+            var first = Tournament.play(rules,List.of(withdraw,bidder)).get(1);
+            var second = Tournament.play(rules,List.of(bidder,withdraw)).get(0);
+            if (first.quotedSteps() != second.quotedSteps()) {
+                assertEquals(1,first.quotedSteps() + second.quotedSteps());
+                assertEquals(1,first.rejects() + second.rejects());
+                return;
+            }
+        }
+        fail("zero-delay withdrawal always preempted a previously submitted message");
+    }
+
     @Test void priorityLotsAndDepthLimitedCloseoutUseExactUnits() {
         Book book = new Book();
         book.submit(new Order(1,"a", Side.BUY,99,2));

@@ -8,6 +8,7 @@ import com.adversax.execution.OrderTracker;
 import com.adversax.portfolio.Account;
 import com.adversax.risk.Risk;
 import com.adversax.strategy.EdgePolicy;
+import com.adversax.strategy.ThinGuard;
 import com.adversax.strategy.Market;
 import com.adversax.strategy.Quotes;
 import com.adversax.strategy.Strategies;
@@ -99,7 +100,9 @@ public final class Tournament {
         List<Entrant> entries = new ArrayList<>();
         for (String name : strategies) {
             QuotePolicy policy;
-            if (name.startsWith("v2")) policy = new EdgePolicy(name, rules.fee())::quote;
+            if (name.equals("thin-guard") || name.equals("thin-guard-mild"))
+                policy = new ThinGuard(rules.fee(), name.equals("thin-guard-mild") ? 2 : 1);
+            else if (name.startsWith("v2")) policy = new EdgePolicy(name, rules.fee())::quote;
             else {
                 var old = Strategies.create(name, 3, LOTS, rules.steps(), rules.fee());
                 policy = (m, i, b, bl, a, al, bq, aq) -> old.quote(m, i);
@@ -141,9 +144,10 @@ public final class Tournament {
             }
             for (Desired d : decisions) {
                 request(d.seat(), Side.BUY, d.quote().bid(), d.quote().bidSize());
+                deliver();
                 request(d.seat(), Side.SELL, d.quote().ask(), d.quote().askSize());
+                deliver();
             }
-            deliver();
             for (Seat s : seats)
                 if (live(s.bid) > 0 || live(s.ask) > 0) s.quoted++;
             tradeAndMark();
@@ -277,6 +281,7 @@ public final class Tournament {
             Seat seat = owners.get(o.owner());
             if (seat == null) continue;
             if (!seat.tracker.apply(fill)) throw new IllegalStateException("duplicate venue execution");
+            seat.entrant.policy().onFill(step, o.side(), fill.price(), fill.quantity());
             long quantity = fill.quantity();
             seat.filled += quantity;
             seat.stepSigned += o.side() == Side.BUY ? quantity : -quantity;
