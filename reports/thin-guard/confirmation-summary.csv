@@ -1,0 +1,3 @@
+family,model,worlds,deltaNet,lower95,upper95,lower20Delta,fillRatio,activeFraction,violations,maxDrawdown,baseMaxDrawdown,pass
+ordinary,thin-guard-mild,32,6.539063,-14.179688,30.468750,22.892857,0.995182,1.000000,0,866,978,true
+thin-informed,thin-guard-mild,32,23.453125,-19.078125,77.585938,58.785714,0.970220,0.968750,0,1054,1452,false

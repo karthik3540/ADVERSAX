@@ -40,7 +40,7 @@ public final class EdgePolicy {
         return Quotes.passive(buy.price, sell.price, buy.size, sell.size, m);
     }
 
-    private static boolean validResting(long price, long leaves) {
+    static boolean validResting(long price, long leaves) {
         return price >= 0 && leaves >= 0 && leaves <= MAX_SIZE && (price == 0) == (leaves == 0);
     }
 
