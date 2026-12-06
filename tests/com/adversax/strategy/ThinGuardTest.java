@@ -45,6 +45,22 @@ class ThinGuardTest {
         assertEquals(Quotes.EMPTY, quote(guard,at(2,101,2)));
     }
 
+    @Test void malformedRestingOrdersCannotMaturePendingFillsOrPollutePredictors() {
+        var guard = new ThinGuard(0,1);
+        var reference = new ThinGuard(0,1);
+        quote(guard,at(0,110,2));
+        quote(reference,at(0,110,2));
+        guard.onFill(0,Side.BUY,108,2);
+        reference.onFill(0,Side.BUY,108,2);
+        assertEquals(Quotes.EMPTY,guard.quote(at(1,105,2),1,105,-1,0,0,0,0));
+        guard.onFill(1,Side.BUY,103,2);
+        reference.onFill(1,Side.BUY,103,2);
+        Market current = at(2,100,2);
+        Quotes clean = quote(reference,current);
+        assertTrue(clean.bidSize() > 1);
+        assertEquals(clean, quote(guard,current));
+    }
+
     @Test void extremePriceProjectionAndLeavesNeverProduceInvalidOrderNotional() {
         for (String name : EdgePolicy.NAMES) {
             var policy = new EdgePolicy(name,0);
