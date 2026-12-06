@@ -1,12 +1,12 @@
 # Problem 3 — Adversarial Market-Making Agent
 
-Candidate Name: [full name]
+Candidate Name: Ratnala Karthik
 
-Institution & Roll Identifier: [college] | [roll number]
+Institution & Roll Identifier: VIT Vellore | 23BCE0642
 
 GitHub Repository Link: https://github.com/karthik3540/ADVERSAX
 
-Target Commit Hash: [supply the frozen SHA in the external handoff after the last approved commit]
+Target Commit Hash: See the frozen release SHA in the external handoff.
 
 ## 1. Problem Definition
 Supply two-sided liquidity while informed takers can select stale quotes. The objective is positive net liquidation P&L with controlled downside and sufficient trading participation under uncertain execution conditions.
