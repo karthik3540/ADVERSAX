@@ -32,6 +32,7 @@ public final class OrderTracker {
     private long liveSells;
     private long buyCash;
     private long sellFeeShortfall;
+    private long pendingSellProceeds;
 
     public OrderTracker(Account account) { this.account = Objects.requireNonNull(account); }
 
@@ -40,6 +41,33 @@ public final class OrderTracker {
     public long liveSellLots() { return liveSells; }
     public long reservedBuyCash() { return buyCash; }
     public long reservedCash() { return Math.addExact(buyCash, sellFeeShortfall); }
+
+    /** Every still-reserved lot can execute, including acknowledged but undelivered fills. */
+    public boolean hasFeeCapacity(long additionalLots) {
+        if (additionalLots < 0) return false;
+        long fee = account.feePerLot();
+        if (fee == 0) return true;
+        long lotsAvailable = (Long.MAX_VALUE - account.fees()) / fee;
+        // Subtract successively so the sum of opposite-side quantities need never be representable.
+        return liveBuys <= lotsAvailable && liveSells <= lotsAvailable - liveBuys
+                && additionalLots <= lotsAvailable - liveBuys - liveSells;
+    }
+
+    /** Positive credits from all reserved sales at their limit, the execution price for post-only makers. */
+    public boolean hasCashHeadroom(Order order) {
+        if (order.side() == Side.BUY) return true;
+        try {
+            long combined = Math.addExact(pendingSellProceeds, sellProceeds(order, order.quantity()));
+            Math.addExact(account.cash(), combined);
+            return true;
+        } catch (ArithmeticException overflow) {
+            return false;
+        }
+    }
+
+    private long sellProceeds(Order order, long lots) {
+        return Math.multiplyExact(Math.max(0, order.price() - account.feePerLot()), lots);
+    }
     public long remaining(long id) { return entry(id).leaves; }
     public State state(long id) { return entry(id).state; }
 
@@ -65,6 +93,8 @@ public final class OrderTracker {
     public void submit(Order order) {
         if (!order.owner().equals(account.owner()) || entries.containsKey(order.id()))
             throw new IllegalArgumentException("foreign owner or reused order ID");
+        if (!hasFeeCapacity(order.quantity())) throw new ArithmeticException("cumulative fees could overflow");
+        if (!hasCashHeadroom(order)) throw new ArithmeticException("sale proceeds could overflow cash");
         long debit = cashRequired(order);
         Math.addExact(reservedCash(), debit);
         if (order.side() == Side.BUY) {
@@ -75,6 +105,7 @@ public final class OrderTracker {
         } else {
             liveSells = Math.addExact(liveSells, order.quantity());
             sellFeeShortfall += debit;
+            pendingSellProceeds += sellProceeds(order, order.quantity());
         }
         entries.put(order.id(), new Entry(order));
     }
@@ -145,6 +176,7 @@ public final class OrderTracker {
         } else {
             liveSells -= quantity;
             sellFeeShortfall -= quantity * Math.max(0, account.feePerLot() - entry.order.price());
+            pendingSellProceeds -= sellProceeds(entry.order, quantity);
         }
         entry.leaves -= quantity;
     }

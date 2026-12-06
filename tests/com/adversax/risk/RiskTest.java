@@ -62,4 +62,49 @@ class RiskTest {
         assertEquals(9, tracker.reservedCash());
         assertTrue(risk.allows(new Order(8, "x", Side.BUY, 1, 1), tracker, 0, 0));
     }
+
+    @Test void representableNetDebitCannotHideOverflowingGrossFees() {
+        long fee = 1L << 62;
+        var tracker = new OrderTracker(new Account("x", Long.MAX_VALUE, fee));
+        var sell = new Order(10, "x", Side.SELL, 1, 2);
+        assertTrue(tracker.cashRequired(sell) < Long.MAX_VALUE);
+        assertFalse(risk.allows(sell, tracker, 0, 0));
+        assertThrows(ArithmeticException.class, () -> tracker.submit(sell));
+        assertEquals(0, tracker.liveSellLots());
+        assertEquals(0, tracker.reservedCash());
+    }
+
+    @Test void settledAndUndeliveredFeesConsumeTheSameCapacity() {
+        long fee = Long.MAX_VALUE / 3;
+        var limits = new Risk(5, 5, Long.MAX_VALUE, 1);
+        var tracker = new OrderTracker(new Account("x", Long.MAX_VALUE, fee));
+        var sell = new Order(10, "x", Side.SELL, fee, 2);
+        tracker.submit(sell);
+        tracker.requestCancel(10);
+        tracker.confirmCancel(10, 2);
+        // An execution notification for both lots is in flight. Their notional exactly offsets fees.
+        var buy = new Order(11, "x", Side.BUY, 1, 1);
+        assertTrue(limits.allows(buy, tracker, 0, 0));
+        tracker.submit(buy);
+        assertFalse(limits.allows(new Order(12, "x", Side.SELL, 1, 1), tracker, 0, 0));
+        tracker.apply(new Fill(1, sell, new Order(20, "y", Side.BUY, fee, 2), fee, 2));
+        assertEquals(2 * fee, tracker.account().fees());
+        assertFalse(tracker.hasFeeCapacity(1));
+        tracker.reject(11);
+        assertTrue(tracker.hasFeeCapacity(1));
+    }
+
+    @Test void positiveMakerCreditsCannotOverflowWhenOutstandingSellsFillTogether() {
+        var tracker = new OrderTracker(new Account("x", Long.MAX_VALUE - 100, 1));
+        var sale = new Order(10, "x", Side.SELL, 51, 2);
+        var another = new Order(11, "x", Side.SELL, 2, 1);
+        assertTrue(risk.allows(sale, tracker, 0, 0));
+        tracker.submit(sale);
+        tracker.requestCancel(10);
+        assertFalse(risk.allows(another, tracker, 0, 0));
+        tracker.confirmCancel(10, 1);
+        assertTrue(risk.allows(another, tracker, 0, 0));
+        tracker.apply(new Fill(1, sale, new Order(20, "y", Side.BUY, 51, 1), 51, 1));
+        assertFalse(risk.allows(new Order(21, "x", Side.SELL, 52, 1), tracker, 0, 0));
+    }
 }

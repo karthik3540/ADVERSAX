@@ -31,7 +31,8 @@ public record Risk(long positionLimit, long maxOrder, long maxNotional, long max
     public boolean allows(Order order, OrderTracker tracker, long marketStep, long now) {
         Account account = tracker.account();
         if (!allows(order, account.inventory(), tracker.liveBuyLots(), tracker.liveSellLots(), marketStep, now)
-                || !order.owner().equals(account.owner())) return false;
+                || !order.owner().equals(account.owner()) || !tracker.hasFeeCapacity(order.quantity())
+                || !tracker.hasCashHeadroom(order)) return false;
         try {
             long needed = Math.addExact(tracker.reservedCash(), tracker.cashRequired(order));
             return needed <= account.cash();
