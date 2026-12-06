@@ -24,11 +24,11 @@ At the preserved reference revision 750fb22, across 40 untouched worlds and 206 
 
 The original Avellaneda–Stoikov result depended on distant fills after nearby depth ran out. On matched paths, moving the IOC limit from 3 to 100 ticks added 9,181.78 tick-lots of execution edge per run before inventory movement and closing costs. The original reports remain under reports/ and at revision bfed16d. [Forensic audit](docs/AUDIT-V2.md)
 
-The fresh safeguard study kept the incumbent. On thin-informed confirmation worlds the optional overlay gained 23.45 tick-lots on average, with a paired 95% interval from ?19.08 to +77.59. [Study and reproduction commands](docs/THIN-GUARD-RESULTS.md)
+The fresh safeguard study kept the incumbent. On thin-informed confirmation worlds the optional overlay gained 23.45 tick-lots on average, with a paired 95% interval from -19.08 to +77.59. [Study and reproduction commands](docs/THIN-GUARD-RESULTS.md)
 
 ## Engineering and submission
 
-[Technical defense guide](docs/TECHNICAL_DEFENSE.md) ? [Final source audit](docs/FINAL-AUDIT.md) ? [Reviewer and handoff checklist](docs/CHECKLIST.md)
+[Technical defense guide](docs/TECHNICAL_DEFENSE.md) | [Final source audit](docs/FINAL-AUDIT.md) | [Reviewer and handoff checklist](docs/CHECKLIST.md)
 
 [Exchange rules and adapter contract](docs/TOURNAMENT.md) · [Expected-edge model](docs/V2.md) · [Selection protocol](docs/SELECTION.md) · [Accounting and risk](docs/ACCOUNTING.md) · [FIFO matching](docs/MATCHING.md) · [AI audit](docs/AI_AUDIT.md) · [Submission report](SUBMISSION.md) · [Handoff checklist](docs/CHECKLIST.md)
 

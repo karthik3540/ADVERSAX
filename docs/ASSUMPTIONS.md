@@ -1,6 +1,8 @@
 # Venue assumptions and submission checks
 The assignment specifies an adversarial market maker, resilience to toxic flow, out-of-sample evaluation, and entry into the live tournament. It leaves asset, transport, order/event schema, matching, tick and lot sizes, capital, fees and rebates, position limits, order-rate limits, latency, liquidity obligations, liquidation and scoring unspecified.
 
+The table describes the historical simulator. The default multi-maker sample uses the shared gateway, fee and closing schedule in [TOURNAMENT.md](TOURNAMENT.md).
+
 | Subject | Local convention | Consequence |
 |---|---|---|
 | Instrument | One instrument in integer price ticks and lots. Cash is tick-lots. | No currency conversion, coupon, or fractional-lot convention. |
